@@ -280,7 +280,7 @@ h1 { font-size: clamp(22px, 5.5vw, 30px); margin: 0 0 2px; }
 
 <div class="wrap" dir="rtl" lang="fa">
   <header>
-    <p class="eyebrow">ماشین‌سازی نادری · naderi.co</p>
+    <p class="eyebrow">تقدیمی ماشین‌سازی نادری برای همکاران</p>
     <h1>برآورد قیمت ماشین‌آلات</h1>
     <p class="lede">طراح و سازنده ماشین‌آلات صنایع غذایی</p>
   </header>
@@ -311,6 +311,8 @@ h1 { font-size: clamp(22px, 5.5vw, 30px); margin: 0 0 2px; }
 
   
 </div>
+
+<footer dir="rtl" style="text-align:center;font-size:13px;color:var(--muted);margin-top:24px;line-height:2">ماشین‌سازی نادری / تبریز<br><a href="https://naderi.co" target="_blank" rel="noopener" style="color:var(--accent)">naderi.co</a> · <a href="https://instagram.com/naderimachine" target="_blank" rel="noopener" style="color:var(--accent)">اینستاگرام: naderimachine</a></footer>
 
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="bar" id="bar"><span>قیمت نهایی</span><strong id="barTotal">۰</strong></div>
@@ -373,7 +375,7 @@ h1 { font-size: clamp(22px, 5.5vw, 30px); margin: 0 0 2px; }
   }
   var QF = [
     ['cust', 'نام مشتری'], ['seller', 'نام فروشنده'], ['phone', 'تلفن تماس'], ['addr', 'آدرس'], ['site', 'سایت'],
-    ['valid', 'اعتبار پیش‌فاکتور'], ['pay', 'شرایط پرداخت'], ['deliv', 'زمان تحویل'], ['warr', 'گارانتی'], ['note', 'توضیحات اضافه']
+    ['valid', 'اعتبار پیش‌فاکتور'], ['pay', 'شرایط پرداخت'], ['deliv', 'زمان تحویل'], ['warr', 'گارانتی'], ['note', 'توضیحات (در قسمت «شامل» می‌آید)']
   ];
   var DEFQ = { cust: '', seller: '', phone: '', addr: '', site: '', valid: '۷ روز',
     pay: '۵۰٪ پیش‌پرداخت، ۵۰٪ هنگام تحویل', deliv: '۳۰ روز کاری پس از پیش‌پرداخت', warr: '۱۲ ماه گارانتی', note: '' };
@@ -482,12 +484,7 @@ h1 { font-size: clamp(22px, 5.5vw, 30px); margin: 0 0 2px; }
     return { v: 4, pid: obj.pid, sh: obj.sh, mats: mats, products: products, q: obj.q };
   }
   function defaultProducts() {
-    return DEF_PRODUCTS.map(function (p) {
-      var q = clone(p);
-      if (q.id !== 'flour-roaster') q.items.unshift({ mid: 'm-steel304', qty: 0 });
-      else q.items.unshift({ mid: 'm-steel304', qty: 0 });
-      return normProduct(q);
-    });
+    return [normProduct({ id: 'new-1', name: 'دستگاه جدید', items: BASE_IDS.map(function (id) { return { mid: id, qty: 0 }; }) })];
   }
   var MAXP = 60, MAXM = 200;
 
@@ -1304,7 +1301,7 @@ h1 { font-size: clamp(22px, 5.5vw, 30px); margin: 0 0 2px; }
     L.push('تاریخ: ' + new Date().toLocaleDateString('fa-IR'));
     if (q.cust) L.push('مشتری گرامی: ' + q.cust);
     L.push('');
-    L.push('شرح: ' + (d.name || 'بدون نام'));
+    L.push('نام دستگاه: ' + (d.name || 'بدون نام'));
     L.push('تعداد: ' + fmt(r.qty) + ' دستگاه');
     var spec = [];
     d.items.forEach(function (it) {
@@ -1315,6 +1312,7 @@ h1 { font-size: clamp(22px, 5.5vw, 30px); margin: 0 0 2px; }
     });
     if (spec.length) { L.push('مشخصات:'); spec.forEach(function (x) { L.push('- ' + x); }); }
     var inc = EXTRAS.filter(function (e) { return d.ex[e[0]].on; }).map(function (e) { return e[1]; });
+    if (q.note) inc.push(q.note);
     if (inc.length) L.push('شامل: ' + inc.join('، '));
     L.push('');
     L.push('قیمت هر دستگاه: ' + fmt(r.unit) + ' تومان');
@@ -1328,7 +1326,6 @@ h1 { font-size: clamp(22px, 5.5vw, 30px); margin: 0 0 2px; }
     if (q.deliv) t.push('زمان تحویل: ' + q.deliv);
     if (q.warr) t.push('گارانتی: ' + q.warr);
     if (q.valid) t.push('اعتبار پیش‌فاکتور: ' + q.valid);
-    if (q.note) t.push(q.note);
     if (t.length) { L.push(''); t.forEach(function (x) { L.push(x); }); }
     var c = [];
     if (q.phone) c.push('تلفن: ' + q.phone);
@@ -1355,27 +1352,6 @@ h1 { font-size: clamp(22px, 5.5vw, 30px); margin: 0 0 2px; }
       navigator.clipboard.writeText(t).then(function () { say('متن پیش‌فاکتور کپی شد.'); }, fallback);
     } catch (e) { fallback(); }
   });
-
-  /* One-time addition of the 250 kg flour roaster estimate to data saved earlier. */
-  (function seedFlour() {
-    var SEEDK = 'naderi-seed-flour-1', done = '';
-    try { done = localStorage.getItem(SEEDK) || ''; } catch (e) {}
-    if (done === '1') return;
-    if (!byId('flour-roaster')) {
-      DEF_MATS.forEach(function (m) { if ((m.id.indexOf('m-fl-') === 0 || m.id.indexOf('m-steel') === 0) && !matById(m.id) && S.mats.length < MAXM) S.mats.push(normMat(m)); });
-      DEF_PRODUCTS.forEach(function (p) {
-        if (p.id !== 'flour-roaster' || S.products.length >= MAXP) return;
-        var q = clone(p), it = steelItemFor(q, S.sh);
-        if (it) q.items.unshift(it);
-        S.products.push(normProduct(q));
-      });
-    }
-    var same = Object.keys(SHARED_OLD).every(function (k) { return S.sh[k] === SHARED_OLD[k]; });
-    if (same) S.sh = clone(SHARED0);
-    if (byId('flour-roaster')) S.pid = 'flour-roaster';
-    try { localStorage.setItem(SEEDK, '1'); } catch (e) {}
-    save();
-  })();
 
   (function seedMotorGearbox() {
     var K = 'naderi-seed-motor-1', done = '';
